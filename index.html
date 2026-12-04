@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080a0b">
+<title>bphQ-seda // terminal</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:#080a0b;
+  --panel:#0d1111;
+  --line:#202a27;
+  --text:#e8eeeb;
+  --muted:#78827e;
+  --green:#53d69a;
+  --purple:#a978ff;
+  --red:#ff6677;
+  --mono:'DM Mono',monospace;
+  --sans:'Space Grotesk',sans-serif;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:radial-gradient(ellipse at 80% 0%,#14201b 0,transparent 35%),var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh;
+}
+
+button,input,select {font:inherit}
+button {cursor:pointer}
+
+.topbar {
+  height:48px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 22px;
+  background:#090c0c;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.clock {
+  font:11px var(--mono);
+  color:#b6c2bc;
+}
+
+.clock i {
+  display:inline-block;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--green);
+  margin-right:8px;
+  box-shadow:0 0 10px var(--green);
+}
+
+.brand-mini {
+  font:11px var(--mono);
+  letter-spacing:.16em;
+  color:#9ba8a1;
+}
+
+.top-right {
+  font:10px var(--mono);
+  color:#69756f;
+}
+
+.shell {
+  max-width:1180px;
+  margin:auto;
+  padding:30px 24px 70px;
+}
+
+.hero {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:20px;
+  padding:22px 0 30px;
+  border-bottom:1px solid var(--line);
+}
+
+.eyebrow,.kicker {
+  font:10px var(--mono);
+  letter-spacing:.17em;
+  text-transform:uppercase;
+  color:var(--green);
+}
+
+h1 {
+  font-size:clamp(38px,7vw,76px);
+  line-height:.95;
+  letter-spacing:-.075em;
+  margin:13px 0 10px;
+}
+
+h1 span {color:var(--green)}
+
+.sub {
+  color:#8e9a94;
+  font-size:13px;
+  line-height:1.7;
+}
+
+.hero-status {
+  font:10px var(--mono);
+  color:var(--green);
+  border:1px solid #244936;
+  padding:9px 12px;
+}
+
+.layout {
+  display:grid;
+  grid-template-columns:220px 1fr;
+  gap:24px;
+  margin-top:26px;
+}
+
+.sidebar {
+  border:1px solid var(--line);
+  background:#0b0f0e;
+  padding:15px;
+  height:max-content;
+  position:sticky;
+  top:68px;
+}
+
+.side-label {
+  font:9px var(--mono);
+  letter-spacing:.18em;
+  color:#64716a;
+  margin:4px 8px 13px;
+}
+
+.nav {
+  width:100%;
+  border:0;
+  background:transparent;
+  color:#9aa59f;
+  text-align:left;
+  padding:12px 10px;
+  margin:2px 0;
+  border-radius:4px;
+  font:12px var(--mono);
+  display:flex;
+  justify-content:space-between;
+}
+
+.nav:hover,.nav.active {
+  background:#132019;
+  color:var(--green);
+}
+
+.nav small {font-size:9px}
+
+.side-foot {
+  border-top:1px solid var(--line);
+  margin-top:18px;
+  padding:14px 8px 2px;
+  color:#59645e;
+  font:9px/1.8 var(--mono);
+}
+
+.main {min-width:0}
+.section {display:none}
+.section.active {display:block}
+
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:20px;
+}
+
+.section-head h2 {
+  font-size:24px;
+  margin:5px 0;
+}
+
+.section-head p {
+  font-size:12px;
+  color:#84918a;
+  line-height:1.6;
+}
+
+.tag {
+  font:9px var(--mono);
+  color:var(--green);
+  border:1px solid #254936;
+  padding:7px 9px;
+  white-space:nowrap;
+  height:max-content;
+}
+
+.panel {
+  background:linear-gradient(145deg,#101614,#0b0e0e);
+  border:1px solid var(--line);
+  padding:22px;
+  margin-bottom:16px;
+  position:relative;
+}
+
+.panel:before {
+  content:"";
+  position:absolute;
+  left:-1px;
+  top:18px;
+  width:2px;
+  height:28px;
+  background:var(--green);
+}
+
+.panel-title {
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:18px;
+}
+
+.panel-title strong {
+  font-size:13px;
+  font-weight:500;
+}
+
+.panel-title span {
+  font:9px var(--mono);
+  color:#66736c;
+}
+
+.pairs {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.pair {
+  border:1px solid var(--line);
+  background:#0a0e0d;
+  padding:17px 14px;
+  text-align:left;
+  color:var(--text);
+  min-height:88px;
+}
+
+.pair:hover,.pair.selected {
+  border-color:var(--green);
+  background:#102018;
+}
+
+.pair b {
+  display:block;
+  font:15px var(--mono);
+}
+
+.pair small {
+  display:block;
+  color:#75827b;
+  font:9px var(--mono);
+  margin-top:10px;
+}
+
+.pair.disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+.notice {
+  color:#9da8a2;
+  background:#101916;
+  border-left:2px solid var(--green);
+  padding:12px 14px;
+  font-size:11px;
+  line-height:1.6;
+  margin-top:15px;
+}
+
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+
+.field {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.field label {
+  font:10px var(--mono);
+  color:#9aa69f;
+}
+
+.field input,.field select {
+  width:100%;
+  border:1px solid #29342f;
+  background:#080c0b;
+  color:#e9efeb;
+  padding:13px 12px;
+  outline:none;
+  font:13px var(--mono);
+}
+
+.field input:focus,.field select:focus {
+  border-color:var(--green);
+}
+
+.field input::placeholder {color:#4d5952}
+
+.actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+
+.btn {
+  border:1px solid #2b3931;
+  background:#101815;
+  color:#c9d4ce;
+  padding:12px 17px;
+  font:10px var(--mono);
+  text-transform:uppercase;
+}
+
+.btn:hover {
+  border-color:var(--green);
+  color:var(--green);
+}
+
+.btn.primary {
+  background:var(--green);
+  color:#07110b;
+  border-color:var(--green);
+}
+
+.btn.purple {
+  border-color:#63449b;
+  color:#c7aaff;
+}
+
+.result {
+  display:none;
+  border:1px solid #28543d;
+  background:linear-gradient(130deg,#0d1a13,#0b100e);
+  padding:20px;
+  margin-top:17px;
+}
+
+.result.show {display:block}
+
+.result-top {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.result-top span {
+  font:9px var(--mono);
+  color:var(--green);
+}
+
+.rr {
+  font-size:clamp(40px,8vw,64px);
+  font-weight:600;
+  margin:8px 0;
+  color:var(--green);
+}
+
+.rr small {
+  font:12px var(--mono);
+  color:#9ab7a5;
+}
+
+.metrics {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-top:12px;
+}
+
+.metric {
+  border-top:1px solid #26372e;
+  padding-top:11px;
+}
+
+.metric small {
+  display:block;
+  color:#78877e;
+  font:9px var(--mono);
+  margin-bottom:7px;
+}
+
+.metric b {
+  font:14px var(--mono);
+  color:#dce8e0;
+}
+
+.zoom-panel {
+  margin-top:16px;
+  border:1px dashed #514075;
+  background:#100d18;
+  padding:19px;
+  display:none;
+}
+
+.zoom-panel.show {display:block}
+.zoom-panel .kicker {color:var(--purple)}
+
+.code {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:#070a09;
+  border:1px solid #202a25;
+  padding:18px;
+  color:#a9cdb7;
+  font:11px/1.8 var(--mono);
+  overflow:auto;
+}
+
+.code .comment {color:#60796a}
+.code .kw {color:#b994ff}
+
+.loading {
+  height:3px;
+  background:#1b2721;
+  margin:18px 0;
+  overflow:hidden;
+  display:none;
+}
+
+.loading.show {display:block}
+
+.loading i {
+  display:block;
+  height:100%;
+  width:35%;
+  background:var(--green);
+  animation:load 1.1s infinite ease-in-out;
+}
+
+@keyframes load {
+  0% {transform:translateX(-110%)}
+  100% {transform:translateX(310%)}
+}
+
+.output {
+  font:11px/1.9 var(--mono);
+  color:#9baaa1;
+  background:#070a09;
+  border:1px solid var(--line);
+  padding:15px;
+  min-height:72px;
+  white-space:pre-wrap;
+}
+
+.scan-result {display:none}
+.scan-result.show {display:block}
+
+.footer {
+  border-top:1px solid var(--line);
+  margin-top:42px;
+  padding-top:17px;
+  display:flex;
+  justify-content:space-between;
+  color:#59665f;
+  font:9px var(--mono);
+}
+
+@media(max-width:760px) {
+  .shell {padding:18px 14px 45px}
+  .hero {align-items:flex-start;flex-direction:column}
+  .layout {grid-template-columns:1fr;gap:18px}
+  .sidebar {
+    position:static;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:3px;
+  }
+  .side-label,.side-foot {grid-column:1/-1}
+  .nav {padding:11px 8px;font-size:10px}
+  .panel {padding:17px}
+  .metrics {gap:7px}
+  .metric b {font-size:12px}
+}
+
+@media(max-width:420px) {
+  .form-grid {grid-template-columns:1fr}
+  .pairs {grid-template-columns:1fr}
+  .pair {min-height:65px}
+  .topbar {padding:0 13px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="clock">
+    <i></i>
+    <span id="liveClock">--:--:--</span>
+    <span id="tz">LOCAL</span>
+  </div>
+  <div class="brand-mini">bphQ-seda</div>
+  <div class="top-right">SESSION // ONLINE</div>
+</header>
+
+<div class="shell">
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">INDEPENDENT TRADING INTERFACE / 001</div>
+    <h1>bphQ<span>-</span>seda</h1>
+    <p class="sub">Market calculations. Signal architecture. Zero-noise execution.</p>
+  </div>
+  <div class="hero-status">● SYSTEM ONLINE / BUILD 0.1</div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="side-label">ENVIRONMENTS</div>
+
+  <button class="nav active" data-section="zero">
+    _zero click <small>01</small>
+  </button>
+
+  <button class="nav" data-section="memory">
+    memory shell <small>02</small>
+  </button>
+
+  <button class="nav" data-section="config">
+    config.sample.json <small>03</small>
+  </button>
+
+  <button class="nav" data-section="clicks">
+    zero_clicks <small>04</small>
+  </button>
+
+  <button class="nav" data-section="scanner">
+    _zero day scanner <small>05</small>
+  </button>
+
+  <div class="side-foot">
+    LOCAL INSTANCE<br>
+    NO SERVER CONNECTION<br>
+    BUILD // BPHQ-001
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- ZERO CLICK -->
+
+<section class="section active" id="zero">
+
+<div class="section-head">
+  <div>
+    <div class="kicker">ENVIRONMENT 01 / ZERO CLICK</div>
+    <h2>Market terminal</h2>
+    <p>Select an instrument to initialize the calculation layer.</p>
+  </div>
+  <div class="tag">SIMULATION MODE</div>
+</div>
+
+<div class="panel">
+
+  <div class="panel-title">
+    <strong>01 — Select instrument</strong>
+    <span>ASSET PAIR / INDEX</span>
+  </div>
+
+  <div class="pairs">
+
+    <button class="pair selected">
+      <b>XAUUSD</b>
+      <small>GOLD / USD</small>
+    </button>
+
+    <button class="pair disabled">
+      <b>XAGUSD</b>
+      <small>COMING LATER</small>
+    </button>
+
+    <button class="pair disabled">
+      <b>NASDAQ</b>
+      <small>COMING LATER</small>
+    </button>
+
+  </div>
+
+  <div class="notice">
+    XAUUSD initialized. Calculations assume a standard contract size of 100 troy ounces per lot.
+  </div>
+
+</div>
+
+<div class="panel">
+
+  <div class="panel-title">
+    <strong>02 — Position parameters</strong>
+    <span>XAUUSD / USD ACCOUNT</span>
+  </div>
+
+  <div class="form-grid">
+
+    <div class="field">
+      <label>DIRECTION</label>
+      <select id="direction">
+        <option value="buy">BUY / LONG</option>
+        <option value="sell">SELL / SHORT</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>ENTRY PRICE</label>
+      <input id="entry" type="number" step="0.01" placeholder="2350.00">
+    </div>
+
+    <div class="field">
+      <label>STOP LOSS</label>
+      <input id="sl" type="number" step="0.01" placeholder="2345.00">
+    </div>
+
+    <div class="field">
+      <label>TAKE PROFIT</label>
+      <input id="tp" type="number" step="0.01" placeholder="2400.00">
+    </div>
+
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="calculate">Calculate X →</button>
+    <button class="btn" id="clear">Clear</button>
+  </div>
+
+  <div class="result" id="zeroResult">
+
+    <div class="result-top">
+      <span>CALCULATION COMPLETE // REWARD TO RISK</span>
+      <span id="tradeSide">BUY</span>
+    </div>
+
+    <div class="rr" id="rrValue">10.00<small> X</small></div>
+
+    <div class="metrics">
+
+      <div class="metric">
+        <small>PRICE RISK</small>
+        <b id="riskDistance">—</b>
+      </div>
+
+      <div class="metric">
+        <small>PRICE REWARD</small>
+        <b id="rewardDistance">—</b>
+      </div>
+
+      <div class="metric">
+        <small>RISK / REWARD</small>
+        <b id="ratioText">—</b>
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <button class="btn purple" id="zoomButton">Zoom more ⤢</button>
+    </div>
+
+  </div>
+
+  <div class="zoom-panel" id="zoomPanel">
+
+    <div class="kicker">DEEP PARAMETERS / RISK ENGINE</div>
+    <h3>Position sizing layer</h3>
+
+    <div class="form-grid">
+
+      <div class="field">
+        <label>HOW MUCH ARE YOU RISKING? (USD)</label>
+        <input id="riskAmount" type="number" min="0.01" placeholder="30">
+      </div>
+
+      <div class="field">
+        <label>CALCULATED LOT SIZE</label>
+        <input id="lotOutput" readonly placeholder="Awaiting risk amount">
+      </div>
+
+    </div>
+
+    <div class="metrics">
+
+      <div class="metric">
+        <small>RISK AMOUNT</small>
+        <b id="riskOut">—</b>
+      </div>
+
+      <div class="metric">
+        <small>TAKE PROFIT AMOUNT</small>
+        <b id="profitOut">—</b>
+      </div>
+
+      <div class="metric">
+        <small>STOP LOSS AMOUNT</small>
+        <b id="lossOut">—</b>
+      </div>
+
+    </div>
+
+    <p class="sub">
+      Estimated using a 100 oz XAUUSD contract. Confirm your broker's contract size and volume specifications.
+    </p>
+
+  </div>
+
+</div>
+</section>
+
+<!-- MEMORY SHELL -->
+
+<section class="section" id="memory">
+
+<div class="section-head">
+  <div>
+    <div class="kicker">ENVIRONMENT 02 / MEMORY SHELL</div>
+    <h2>Payload interface</h2>
+    <p>Reserved input layer.</p>
+  </div>
+  <div class="tag">DORMANT</div>
+</div>
+
+<div class="panel">
+
+  <div class="panel-title">
+    <strong>Memory shell // input buffer</strong>
+    <span>LOCAL PREVIEW</span>
+  </div>
+
+  <div class="field">
+    <label>PAYLOAD STRING</label>
+    <input id="payload" type="text" placeholder="Enter a test string...">
+  </div>
+
+  <div class="actions">
+    <button class="btn purple" id="stagePayload">Stage payload →</button>
+  </div>
+
+  <div class="output" id="payloadOutput">
+    [ waiting ] — enter a string to preview it locally.
+  </div>
+
+  <div class="notice">
+    Local preview only. Nothing is transmitted or executed.
+  </div>
+
+</div>
+</section>
+
+<!-- CONFIG -->
+
+<section class="section" id="config">
+
+<div class="section-head">
+  <div>
+    <div class="kicker">ENVIRONMENT 03 / CONFIGURATION</div>
+    <h2>config.sample.json</h2>
+    <p>Local interface configuration reference.</p>
+  </div>
+  <div class="tag">READ ONLY</div>
+</div>
+
+<div class="panel">
+
+<pre class="code">{
+  "application": "bphQ-seda",
+  "build": "0.1",
+  "mode": "simulation",
+  "timezone": "device-local",
+  "date_display": false,
+  "default_environment": "_zero click",
+
+  "instruments": {
+    "XAUUSD": {
+      "enabled": true,
+      "contract_size": 100
+    },
+    "XAGUSD": {
+      "enabled": false
+    },
+    "NASDAQ": {
+      "enabled": false
+    }
+  },
+
+  "risk_engine": {
+    "account_currency": "USD",
+    "lot_calculation": "risk / (stop_distance * contract_size)"
+  }
+}</pre>
+
+</div>
+</section>
+
+<!-- ZERO CLICKS -->
+
+<section class="section" id="clicks">
+
+<div class="section-head">
+  <div>
+    <div class="kicker">ENVIRONMENT 04 / ZERO CLICKS</div>
+    <h2>Zero click engine</h2>
+    <p>Request-injection workflow demonstration.</p>
+  </div>
+  <div class="tag">SANDBOX PREVIEW</div>
+</div>
+
+<div class="panel">
+
+  <div class="panel-title">
+    <strong>Payload injector // source preview</strong>
+    <span>NO NETWORK REQUESTS</span>
+  </div>
+
+<pre class="code"><span class="kw">import</span> requests
+
+<span class="kw">class</span> PayloadInjector:
+
+    <span class="kw">def</span> __init__(self, target, payload):
+        self.target = target
+        self.payload = payload
+
+    <span class="kw">def</span> inject_into_comment(self):
+        <span class="comment"># Demonstration only</span>
+        print("[SIMULATION] comment payload staged.")
+        <span class="kw">return</span> False
+
+    <span class="kw">def</span> inject_into_url_param(self, param_name="q"):
+        <span class="comment"># Demonstration only</span>
+        print("[SIMULATION] URL payload staged.")
+        <span class="kw">return</span> False</pre>
+
+  <div class="actions">
+    <button class="btn primary" id="runEngine">Initialize engine →</button>
+  </div>
+
+  <div class="loading" id="engineLoading"><i></i></div>
+
+  <div class="output" id="engineOutput">
+    [ engine idle ]
+  </div>
+
+</div>
+</section>
+
+<!-- ZERO DAY SCANNER -->
+
+<section class="section" id="scanner">
+
+<div class="section-head">
+  <div>
+    <div class="kicker">ENVIRONMENT 05 / ZERO DAY SCANNER</div>
+    <h2>Trade scenario scanner</h2>
+    <p>Build a hypothetical XAUUSD setup.</p>
+  </div>
+  <div class="tag">SCENARIO MODE</div>
+</div>
+
+<div class="panel">
+
+  <div class="panel-title">
+    <strong>01 — Define setup</strong>
+    <span>XAUUSD ONLY</span>
+  </div>
+
+  <div class="form-grid">
+
+    <div class="field">
+      <label>DIRECTION</label>
+      <select id="scanDirection">
+        <option value="buy">BUY / LONG</option>
+        <option value="sell">SELL / SHORT</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>ENTRY PRICE</label>
+      <input id="scanEntry" type="number" step=".01" placeholder="2350.00">
+    </div>
+
+    <div class="field">
+      <label>STOP LOSS</label>
+      <input id="scanSl" type="number" step=".01" placeholder="2345.00">
+    </div>
+
+    <div class="field">
+      <label>TAKE PROFIT</label>
+      <input id="scanTp" type="number" step=".01" placeholder="2400.00">
+    </div>
+
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="scanButton">Scan scenario →</button>
+  </div>
+
+  <div class="result scan-result" id="scanResult">
+
+    <div class="result-top">
+      <span>SCENARIO GENERATED // HYPOTHETICAL</span>
+      <span id="scanSide">BUY</span>
+    </div>
+
+    <div class="rr" id="scanRR">10.00<small> X</small></div>
+
+    <div class="metrics">
+
+      <div class="metric">
+        <small>RANDOMIZED RISK</small>
+        <b id="scanRisk">—</b>
+      </div>
+
+      <div class="metric">
+        <small>PROJECTED PROFIT</small>
+        <b id="scanProfit">—</b>
+      </div>
+
+      <div class="metric">
+        <small>EST. LOT SIZE</small>
+        <b id="scanLot">—</b>
+      </div>
+
+    </div>
+
+    <p class="sub">
+      Risk is randomly selected between $100 and $5,000. This is a hypothetical calculation, not a market signal.
+    </p>
+
+  </div>
+
+</div>
+</section>
+
+</main>
+</div>
+
+<footer class="footer">
+  <span>bphQ-seda // PRIVATE TERMINAL</span>
+  <span>BUILT FOR CALCULATION / NOT EXECUTION</span>
+</footer>
+
+</div>
+
+<script>
+
+// LIVE DEVICE CLOCK
+
+const $ = id => document.getElementById(id);
+
+function updateClock() {
+  const now = new Date();
+
+  $('liveClock').textContent =
+    new Intl.DateTimeFormat(undefined, {
+      hour:'2-digit',
+      minute:'2-digit',
+      second:'2-digit',
+      hour12:false
+    }).format(now);
+
+  $('tz').textContent =
+    Intl.DateTimeFormat().resolvedOptions().timeZone || 'LOCAL';
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+
+// NAVIGATION
+
+document.querySelectorAll('.nav').forEach(btn => {
+
+  btn.addEventListener('click', () => {
+
+    document.querySelectorAll('.nav').forEach(n =>
+      n.classList.toggle('active',n===btn)
+    );
+
+    document.querySelectorAll('.section').forEach(s =>
+      s.classList.toggle('active',s.id===btn.dataset.section)
+    );
+
+  });
+
+});
+
+
+// TRADING CALCULATION ENGINE
+
+let currentRR = null;
+let currentStop = null;
+
+function readSetup(prefix='') {
+
+  const direction = $(prefix+'direction').value;
+
+  const entry = Number($(prefix+'entry').value);
+  const sl = Number($(prefix+'sl').value);
+  const tp = Number($(prefix+'tp').value);
+
+  if (
+    !$(prefix+'entry').value ||
+    !$(prefix+'sl').value ||
+    !$(prefix+'tp').value ||
+    ![entry,sl,tp].every(Number.isFinite)
+  ) {
+    throw Error('Enter entry, stop loss and take profit.');
+  }
+
+  const stop = Math.abs(entry-sl);
+  const reward = Math.abs(tp-entry);
+
+  if (stop<=0 || reward<=0) {
+    throw Error('Entry must differ from stop loss and take profit.');
+  }
+
+  if (direction==='buy' && !(sl<entry && tp>entry)) {
+    throw Error('For BUY, SL must be below entry and TP above entry.');
+  }
+
+  if (direction==='sell' && !(sl>entry && tp<entry)) {
+    throw Error('For SELL, SL must be above entry and TP below entry.');
+  }
+
+  return {
+    direction,
+    entry,
+    sl,
+    tp,
+    stop,
+    reward,
+    rr:reward/stop
+  };
+
+}
+
+function money(n) {
+  return new Intl.NumberFormat('en-US',{
+    style:'currency',
+    currency:'USD',
+    maximumFractionDigits:2
+  }).format(n);
+}
+
+
+// CALCULATE X
+
+$('calculate').addEventListener('click',()=>{
+
+  try {
+
+    const s = readSetup();
+
+    currentRR = s.rr;
+    currentStop = s.stop;
+
+    $('tradeSide').textContent = s.direction.toUpperCase();
+
+    $('rrValue').innerHTML =
+      s.rr.toFixed(2)+'<small> X</small>';
+
+    $('riskDistance').textContent = s.stop.toFixed(2);
+    $('rewardDistance').textContent = s.reward.toFixed(2);
+
+    $('ratioText').textContent =
+      '1 : '+s.rr.toFixed(2);
+
+    $('zeroResult').classList.add('show');
+    $('zoomPanel').classList.remove('show');
+
+    $('riskAmount').value = '';
+
+    $('lotOutput').value = '';
+
+    $('riskOut').textContent = '—';
+    $('profitOut').textContent = '—';
+    $('lossOut').textContent = '—';
+
+  } catch(e) {
+    alert(e.message);
+  }
+
+});
+
+
+// ZOOM MORE
+
+$('zoomButton').addEventListener('click',()=>{
+
+  $('zoomPanel').classList.toggle('show');
+
+  $('zoomPanel').scrollIntoView({
+    behavior:'smooth',
+    block:'nearest'
+  });
+
+});
+
+
+// RISK AND LOT SIZE
+
+$('riskAmount').addEventListener('input',()=>{
+
+  const risk = Number($('riskAmount').value);
+
+  if (!(risk>0) || !currentRR || !currentStop) {
+
+    $('lotOutput').value = '';
+
+    $('riskOut').textContent = '—';
+    $('profitOut').textContent = '—';
+    $('lossOut').textContent = '—';
+
+    return;
+  }
+
+  // XAUUSD assumed contract size = 100 oz
+
+  const lot = risk/(currentStop*100);
+
+  const profit = risk*currentRR;
+
+  $('lotOutput').value = lot.toFixed(3)+' lots';
+
+  $('riskOut').textContent = money(risk);
+  $('profitOut').textContent = money(profit);
+  $('lossOut').textContent = money(risk);
+
+});
+
+
+// CLEAR
+
+$('clear').addEventListener('click',()=>{
+
+  ['entry','sl','tp','riskAmount','lotOutput'].forEach(id=>{
+    $(id).value='';
+  });
+
+  $('zeroResult').classList.remove('show');
+  $('zoomPanel').classList.remove('show');
+
+  [
+    'riskDistance',
+    'rewardDistance',
+    'ratioText',
+    'riskOut',
+    'profitOut',
+    'lossOut'
+  ].forEach(id=>{
+    $(id).textContent='—';
+  });
+
+  currentRR=null;
+  currentStop=null;
+
+});
+
+
+// MEMORY SHELL
+
+$('stagePayload').addEventListener('click',()=>{
+
+  const value = $('payload').value;
+
+  $('payloadOutput').textContent = value
+    ? '[ staged locally ]\n'+value+
+      '\n\n[ network ] none | [ execution ] disabled'
+    : '[ error ] enter a payload string first.';
+
+});
+
+
+// ZERO CLICK ENGINE SIMULATION
+
+$('runEngine').addEventListener('click',()=>{
+
+  const loading = $('engineLoading');
+  const out = $('engineOutput');
+
+  loading.classList.add('show');
+
+  out.textContent =
+    '[ boot ] initializing local demonstration...';
+
+  setTimeout(()=>{
+
+    loading.classList.remove('show');
+
+    out.textContent =
+`[+] Payload template loaded.
+[+] Comment-field routine: simulated.
+[+] URL-parameter routine: simulated.
+[!] No target configured.
+[!] No HTTP requests sent.
+[ status ] PREVIEW COMPLETE`;
+
+  },1300);
+
+});
+
+
+// ZERO DAY SCANNER
+
+$('scanButton').addEventListener('click',()=>{
+
+  try {
+
+    const s = readSetup('scan');
+
+    // Random risk between $100 and $5,000
+
+    const risk =
+      Math.floor(Math.random()*(5000-100+1))+100;
+
+    const profit = risk*s.rr;
+
+    const lot = risk/(s.stop*100);
+
+    $('scanSide').textContent =
+      s.direction.toUpperCase();
+
+    $('scanRR').innerHTML =
+      s.rr.toFixed(2)+'<small> X</small>';
+
+    $('scanRisk').textContent = money(risk);
+
+    $('scanProfit').textContent = money(profit);
+
+    $('scanLot').textContent =
+      lot.toFixed(3)+' lots';
+
+    $('scanResult').classList.add('show');
+
+  } catch(e) {
+
+    alert(e.message);
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
